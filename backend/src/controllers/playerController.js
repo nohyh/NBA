@@ -81,16 +81,24 @@ const getPlayerById = async (req, res) => {
 
 const getLeaders = async (req, res) => {
     try {
-        const { type, limit, season = CURRENT_SEASON, seasonType = CURRENT_SEASON_TYPE } = req.query;
-        if (!type || !limit) {
+        const { type, limit: rawLimit, season = CURRENT_SEASON, seasonType = CURRENT_SEASON_TYPE } = req.query;
+        if (!type || !rawLimit) {
             return res.status(400).json({ message: "Missing type or limit" });
         }
+        const limit = Number(rawLimit);
+        if (!Number.isInteger(limit)) {
+            return res.status(400).json({ message: "limit must be an integer" });
+        }
+        const safeLimit = Math.min(Math.max(limit, 1), 100);
         let types;
         if (type === 'all') {
             types = ALL_TYPES;
         }
         else {
             types = type.split(",");
+            if (types.some(t => !ALL_TYPES.includes(t))) {
+                return res.status(400).json({ message: "Invalid type" });
+            }
         }
         const leaders = await Promise.all(
             types.map(async (type) => {
@@ -102,7 +110,7 @@ const getLeaders = async (req, res) => {
                     orderBy: {
                         [type]: "desc"
                     },
-                    take: parseInt(limit),
+                    take: safeLimit,
                     include: {
                         player: true
                     }
@@ -199,10 +207,19 @@ const mvpOfToday = async (req, res) => {
 
 const getTopPlayer = async (req, res) => {
     try {
-        const page = parseInt(req.query.page);
-        const limit = parseInt(req.query.limit);
+        const page = Number(req.query.page);
+        const limit = Number(req.query.limit);
+        if (!Number.isInteger(page) || !Number.isInteger(limit)) {
+            return res.status(400).json({ message: "page and limit must be integers" });
+        }
+        const safePage = Math.max(page, 1);
+        const safeLimit = Math.min(Math.max(limit, 1), 100);
+        //确保limit 和page 是安全的数字
         const season = req.query.season;
         const seasonType = req.query.seasonType;
+        if(!ALL_TYPES.includes(req.query.dataType)){
+            return res.status(400).json({ message: "Invalid type" });
+        }
         const dataType = req.query.dataType;
         const players = await prisma.playerSeasonStat.findMany({
             where: {
@@ -218,10 +235,9 @@ const getTopPlayer = async (req, res) => {
                         team: true
                     }
                 }
-
             },
-            take: parseInt(limit),
-            skip: parseInt((page - 1) * limit)
+            take: safeLimit,
+            skip: (safePage - 1) * safeLimit
         })
         const totalPlayers = await prisma.playerSeasonStat.count({
             where: {
@@ -246,8 +262,21 @@ const getPlayerByTeam = async (req, res) => {
                 teamId: teamId
             },
             include: {
-                seasonStats: true
-            }
+                seasonStats: {
+                    where: {
+                        season: CURRENT_SEASON,
+                        seasonType: CURRENT_SEASON_TYPE,
+                    },
+                    orderBy: {
+                        updatedAt: "desc",
+                    },
+                    take: 1,
+                },
+                team: true,
+            },
+            orderBy: {
+                fullName: "asc",
+            },
         })
         res.status(200).json({ players });
     }

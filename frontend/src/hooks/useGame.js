@@ -4,19 +4,19 @@ import { getLocalDateString } from "../utils/date";
 const useGameByDate = (date) => {
     const dateStr = date instanceof Date ? getLocalDateString(date) : date;
     return useQuery({
-        queryKey: ['games', dateStr],
+        queryKey: ['games','byDate' ,dateStr],
         queryFn: async () => await gameServices.getGameByDate(dateStr).then(res => res.data),
     })
 }
 const useGameByTeam = (teamId) => {
     return useQuery({
-        queryKey: ['games', teamId],
+        queryKey: ['games','byTeam', teamId],
         queryFn: async () => await gameServices.getGameByTeam(teamId).then(res => res.data),
     })
 }
 const useGameDetail = (gameId) => {
     return useQuery({
-        queryKey: ['games', gameId],
+        queryKey: ['game',gameId],
         queryFn: async () => await gameServices.getGameDetail(gameId).then(res => res.data),
     })
 }

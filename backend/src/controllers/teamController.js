@@ -45,7 +45,14 @@ const getTopTeam = async (req, res) => {
         if (!validtypes.includes(type)) {
             return res.status(400).json({ message: "Invalid type" });
         }
-        const limit = req.query.limit ? parseInt(req.query.limit) : null;
+        let limit =  req.query.limit
+        if(limit){
+            const parsed = Number(limit);
+            if(!Number.isInteger(parsed)){
+                return res.status(400).json({message:"limit must be an integer"});
+            }
+            limit = Math.min(Math.max(1, parsed), 28);
+        }
         if (type === 'east') {
             const east = await prisma.teamSeasonStat.findMany({
                 where: {
