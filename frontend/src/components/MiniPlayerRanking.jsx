@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom"
-import { useplayerLeaders } from "../hooks/usePlayer"
+import { usePlayerLeaders } from "../hooks/usePlayer"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronRight } from "lucide-react"
@@ -50,9 +50,9 @@ const PlayerItem = ({ player, type }) => {
 }
 
 const MiniPlayerRanking = () => {
-    const { data: scorerData } = useplayerLeaders(1, "pts")
-    const { data: assistData } = useplayerLeaders(1, "ast")
-    const { data: reboundsData } = useplayerLeaders(1, "reb")
+    const { data: scorerData } = usePlayerLeaders(1, "pts")
+    const { data: assistData } = usePlayerLeaders(1, "ast")
+    const { data: reboundsData } = usePlayerLeaders(1, "reb")
 
     const topScorer = scorerData?.leaders?.[0]?.leader?.[0]
     const topAssist = assistData?.leaders?.[0]?.leader?.[0]

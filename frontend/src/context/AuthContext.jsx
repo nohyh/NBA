@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
         }
     }
     const signOut = async () => {
-        const res = await apiClient.post("/users/signout");
+        await apiClient.post("/users/signout");
         setUser(null);
         localStorage.removeItem("token");
         navigate("/");
@@ -108,6 +108,7 @@ export const AuthProvider = ({ children }) => {
             }
         }
         fetchUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
     return (
         <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut, checkUsername, favoritePlayer, unfavoritePlayer, favoriteTeam, unfavoriteTeam, update }}>
@@ -115,6 +116,7 @@ export const AuthProvider = ({ children }) => {
         </AuthContext.Provider>
     )
 }
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     return useContext(AuthContext);
 }
