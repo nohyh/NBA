@@ -269,10 +269,20 @@ const unfavoriteTeam = async (req, res) => {
 const updateUser = async (req, res) => {
   try {
     const { username, password, newPassword } = req.body;
+    if(username.trim().length===0) return res.status(400).json({message:"Invalid userName"});
+    const isUserExist = await prisma.user.findFirst({
+        where: { username,NOT:{id:req.user.id} },
+      });
+    if(isUserExist) return res.status(409).json({message:"username conflict"})
+    if(newPassword&&!password) return res.status(400).json({ message: "Missing current password" });
     if (newPassword && password) {
-      const isPasswordValid = await bcrypt.compare(password, req.user.password);
+      const rightPassword = (await prisma.user.findFirst({
+        where:{ id: req.user.id},
+        select:{password:true}
+      })).password;
+      const isPasswordValid = await bcrypt.compare(password,rightPassword);
       if (!isPasswordValid) {
-        return res.status(401).json({ message: "Invalid password" });
+        return res.status(400).json({ message: "Current password is incorrect" });
       }
     }
 

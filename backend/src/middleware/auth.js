@@ -20,7 +20,11 @@ const authMiddleware = async(req,res,next)=>{
        const user =await prisma.user.findUnique({
         where:{
             id:decoded.id
-        }
+        },
+         select:{
+                id:true,
+                username:true,
+            }
        })
        if(!user){
         return res.status(401).json({message:"Unauthorized"});

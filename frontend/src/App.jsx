@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Home from './pages/Home'
 import Layout from './components/Layout'
 import Search from './pages/search'
@@ -25,6 +25,7 @@ function App() {
           <Route path="/player/:playerId" element={<Player/>} />
           <Route path="/team/:teamId" element={<Team/>} />
           <Route path="/game/:gameId" element={<Game/>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
       </AuthProvider>

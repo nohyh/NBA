@@ -17,4 +17,14 @@ apiClient.interceptors.request.use(
         return Promise.reject(error);
     }
 )//发送请求时自动携带token
+apiClient.interceptors.response.use(
+    (res)=> res,
+    (err)=>{
+        if(err.response?.status===401){
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+        return Promise.reject(err);
+    }
+)//接受请求时检验token是否过期
 export default apiClient;
