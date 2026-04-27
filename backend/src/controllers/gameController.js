@@ -1,4 +1,5 @@
 const prisma = require("../utils/prisma");
+const httpError = require("../utils/httpError");
 const { cnDateToEtGameDate, etGameDateToCnDate } = require("../utils/dateCn");
 
 const mapGameToCn = (game) => {
@@ -10,103 +11,94 @@ const mapGameToCn = (game) => {
 };
 
 const getGameByDate = async (req, res) => {
-    try {
-        const { date } = req.query;
-        if (!date) {
-            return res.status(400).json({ message: "Missing date" });
-        }
-
-        // China-only contract:
-        // - Client sends China calendar date (YYYY-MM-DD).
-        // - DB stores ET game date (YYYY-MM-DD).
-        // - cnDate corresponds to etDate = cnDate - 1 day.
-        const etDateStr = cnDateToEtGameDate(date);
-        if (!etDateStr) {
-            return res.status(400).json({ message: "Invalid date format, expected YYYY-MM-DD" });
-        }
-
-        const games = await prisma.game.findMany({
-            where: { gameDate: etDateStr },
-            include: { homeTeam: true, awayTeam: true },
-            orderBy: { id: "asc" },
-        });
-
-        const formattedGames = games.map(mapGameToCn);
-        if (!formattedGames.length) {
-            return res.status(404).json({ message: "No game found" });
-        }
-        return res.status(200).json({ games: formattedGames });
+    const { date } = req.query;
+    if (!date) {
+        throw httpError(400, "Missing date", "MISSING_DATE");
     }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: error.message });
+
+    // China-only contract:
+    // - Client sends China calendar date (YYYY-MM-DD).
+    // - DB stores ET game date (YYYY-MM-DD).
+    // - cnDate corresponds to etDate = cnDate - 1 day.
+    const etDateStr = cnDateToEtGameDate(date);
+    if (!etDateStr) {
+        throw httpError(400, "Invalid date format, expected YYYY-MM-DD", "INVALID_DATE_FORMAT");
     }
+
+    const games = await prisma.game.findMany({
+        where: { gameDate: etDateStr },
+        include: { homeTeam: true, awayTeam: true },
+        orderBy: { id: "asc" },
+    });
+
+    const formattedGames = games.map(mapGameToCn);
+    if (!formattedGames.length) {
+        throw httpError(404, "No game found", "GAME_NOT_FOUND");
+    }
+    return res.status(200).json({ games: formattedGames });
 }
 
 const getGameByTeam = async (req, res) => {
-    try {
-        const teamId = parseInt(req.params.teamId);
-        const games = await prisma.game.findMany({
-            where: {
-                OR: [
-                    { homeTeamId: teamId },
-                    { awayTeamId: teamId }
-                ]
-            },
-            include: {
-                homeTeam: true,
-                awayTeam: true
-            },
-            orderBy: {
-                gameDate: "asc"
-            }
-        })
-        if (!games || !games.length) {
-            return res.status(404).json({ message: "No game found" });
+    const teamId = parseInt(req.params.teamId);
+    if (Number.isNaN(teamId)) {
+        throw httpError(400, "Invalid teamId", "INVALID_TEAM_ID");
+    }
+
+    const games = await prisma.game.findMany({
+        where: {
+            OR: [
+                { homeTeamId: teamId },
+                { awayTeamId: teamId }
+            ]
+        },
+        include: {
+            homeTeam: true,
+            awayTeam: true
+        },
+        orderBy: {
+            gameDate: "asc"
         }
-
-        const formatted = games.map(mapGameToCn);
-
-        return res.status(200).json({ games: formatted });
+    })
+    if (!games || !games.length) {
+        throw httpError(404, "No game found", "GAME_NOT_FOUND");
     }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: error.message });
-    }
+
+    const formatted = games.map(mapGameToCn);
+
+    return res.status(200).json({ games: formatted });
 }
 
 const getGameDetail = async (req, res) => {
-    try {
-        const { gameId } = req.params;
-        const game = await prisma.game.findUnique({
-            where: {
-                id: parseInt(gameId)
-            },
-            include: {
-                homeTeam: true,
-                awayTeam: true,
-            }
-        })
-        if (!game) {
-            return res.status(404).json({ message: "No game found" });
+    const { gameId } = req.params;
+    const parsedGameId = parseInt(gameId);
+    if (Number.isNaN(parsedGameId)) {
+        throw httpError(400, "Invalid gameId", "INVALID_GAME_ID");
+    }
+
+    const game = await prisma.game.findUnique({
+        where: {
+            id: parsedGameId
+        },
+        include: {
+            homeTeam: true,
+            awayTeam: true,
         }
-        const formattedGame = mapGameToCn(game);
-        const playerLog = await prisma.playerGameLog.findMany({
-            where: {
-                gameId: game.gameId
-            },
-            include: {
-                player: { include: { team: true } }
-            }
-        })
-        const homePlayers = playerLog.filter(log => log.player.teamId === game.homeTeamId);
-        const awayPlayers = playerLog.filter(log => log.player.teamId === game.awayTeamId);
-        return res.status(200).json({ game: formattedGame, homePlayers, awayPlayers });
+    })
+    if (!game) {
+        throw httpError(404, "No game found", "GAME_NOT_FOUND");
     }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: error.message });
-    }
+    const formattedGame = mapGameToCn(game);
+    const playerLog = await prisma.playerGameLog.findMany({
+        where: {
+            gameId: game.gameId
+        },
+        include: {
+            player: { include: { team: true } }
+        }
+    })
+    const homePlayers = playerLog.filter(log => log.player.teamId === game.homeTeamId);
+    const awayPlayers = playerLog.filter(log => log.player.teamId === game.awayTeamId);
+    return res.status(200).json({ game: formattedGame, homePlayers, awayPlayers });
 }
 
 module.exports = {

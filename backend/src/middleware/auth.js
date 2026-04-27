@@ -1,41 +1,41 @@
-const {verifyToken} = require("../utils/jwt"); 
+const { verifyToken } = require("../utils/jwt");
 const prisma = require("../utils/prisma");
+const httpError = require("../utils/httpError");
 
-const authMiddleware = async(req,res,next)=>{
-    try{
-        const authHeader =req.headers.authorization;
-        if(!authHeader||!authHeader.startsWith("Bearer ")){
-            return res.status(401).json({message:"Unauthorized"});
-        }
-        const token =authHeader.split(" ")[1];
-        let decoded;
-        try {
-            decoded = verifyToken(token);
-        } catch (e) {
-            return res.status(401).json({message:"Unauthorized"});
-        }
-        if(!decoded){
-            return res.status(401).json({message:"Unauthorized"});
-        }
-       const user =await prisma.user.findUnique({
-        where:{
-            id:decoded.id
+const authMiddleware = async (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        throw httpError(401, "Unauthorized", "UNAUTHORIZED");
+    }
+
+    const token = authHeader.split(" ")[1];
+    let decoded;
+    try {
+        decoded = verifyToken(token);
+    } catch {
+        throw httpError(401, "Unauthorized", "UNAUTHORIZED");
+    }
+
+    if (!decoded) {
+        throw httpError(401, "Unauthorized", "UNAUTHORIZED");
+    }
+
+    const user = await prisma.user.findUnique({
+        where: {
+            id: decoded.id
         },
-         select:{
-                id:true,
-                username:true,
-            }
-       })
-       if(!user){
-        return res.status(401).json({message:"Unauthorized"});
-       }
-       req.user =user;
-       next();
+        select: {
+            id: true,
+            username: true,
+        }
+    })
+
+    if (!user) {
+        throw httpError(401, "Unauthorized", "UNAUTHORIZED");
     }
-    catch(error){
-        console.log(error);
-        res.status(500).json({message:"Internal server error"});
-    }
+
+    req.user = user;
+    return next();
 }
 
 module.exports = authMiddleware;

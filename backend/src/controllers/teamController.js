@@ -1,122 +1,105 @@
 const prisma = require("../utils/prisma");
+const httpError = require("../utils/httpError");
 const validtypes = ['pts', 'oppPts', 'offRating', 'defRating', 'reb', 'ast', 'east', 'west'];
 const getTeams = async (req, res) => {
-    try {
-        const teams = await prisma.team.findMany({
-            include: {
-                players: true
-            }
-        })
-        if (!teams) {
-            return res.status(404).json({ message: "No teams found" });
+    const teams = await prisma.team.findMany({
+        include: {
+            players: true
         }
-        return res.status(200).json({ teams });
+    })
+    if (!teams) {
+        throw httpError(404, "No teams found", "TEAMS_NOT_FOUND");
     }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: error.message });
-    }
+    return res.status(200).json({ teams });
 }
 const getTeamById = async (req, res) => {
-    try {
-        const team = await prisma.team.findUnique({
-            where: {
-                id: parseInt(req.params.id)
-            },
-            include: {
-                players: true,
-                seasonStats: true
-            }
-        })
-        if (!team) {
-            return res.status(404).json({ message: "No team found" });
+    const team = await prisma.team.findUnique({
+        where: {
+            id: parseInt(req.params.id)
+        },
+        include: {
+            players: true,
+            seasonStats: true
         }
-        return res.status(200).json({ team });
+    })
+    if (!team) {
+        throw httpError(404, "No team found", "TEAM_NOT_FOUND");
     }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: error.message });
-    }
+    return res.status(200).json({ team });
 }
 const getTopTeam = async (req, res) => {
-    try {
-        const type = req.query.type;
-        const season = req.query.season;
-        if (!validtypes.includes(type)) {
-            return res.status(400).json({ message: "Invalid type" });
-        }
-        let limit =  req.query.limit
-        if(limit){
-            const parsed = Number(limit);
-            if(!Number.isInteger(parsed)){
-                return res.status(400).json({message:"limit must be an integer"});
-            }
-            limit = Math.min(Math.max(1, parsed), 28);
-        }
-        if (type === 'east') {
-            const east = await prisma.teamSeasonStat.findMany({
-                where: {
-                    season: season,
-                    team: {
-                        conference: "East"
-                    }
-                },
-                include: {
-                    team: true
-                },
-                orderBy: {
-                    winRate: "desc"
-                },
-                ...(limit && { take: limit }),
-            })
-            if (!east) {
-                return res.status(404).json({ message: "No teams found" });
-            }
-            return res.status(200).json({ teams: east });
-        }
-        if (type === 'west') {
-            const west = await prisma.teamSeasonStat.findMany({
-                where: {
-                    season: season,
-                    team: {
-                        conference: "West"
-                    }
-                },
-                include: {
-                    team: true
-                },
-                orderBy: {
-                    winRate: "desc"
-                },
-                ...(limit && { take: limit }),
-            })
-            if (!west) {
-                return res.status(404).json({ message: "No teams found" });
-            }
-            return res.status(200).json({ teams: west });
-        }
-        else {
-            const rank = await prisma.teamSeasonStat.findMany({
-                where: {
-                    season: season
-                },
-                orderBy: {
-                    [type]: "desc"
-                },
-                ...(limit && { take: limit }),
-                include: {
-                    team: true
-                }
-            })
-            if (!rank) {
-                return res.status(404).json({ message: "No teams found" });
-            }
-            return res.status(200).json({ teams: rank });
-        }
+    const type = req.query.type;
+    const season = req.query.season;
+    if (!validtypes.includes(type)) {
+        throw httpError(400, "Invalid type", "INVALID_TYPE");
     }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({ message: error.message });
+    let limit =  req.query.limit
+    if(limit){
+        const parsed = Number(limit);
+        if(!Number.isInteger(parsed)){
+            throw httpError(400, "limit must be an integer", "INVALID_LIMIT");
+        }
+        limit = Math.min(Math.max(1, parsed), 28);
+    }
+    if (type === 'east') {
+        const east = await prisma.teamSeasonStat.findMany({
+            where: {
+                season: season,
+                team: {
+                    conference: "East"
+                }
+            },
+            include: {
+                team: true
+            },
+            orderBy: {
+                winRate: "desc"
+            },
+            ...(limit && { take: limit }),
+        })
+        if (!east) {
+            throw httpError(404, "No teams found", "TEAMS_NOT_FOUND");
+        }
+        return res.status(200).json({ teams: east });
+    }
+    if (type === 'west') {
+        const west = await prisma.teamSeasonStat.findMany({
+            where: {
+                season: season,
+                team: {
+                    conference: "West"
+                }
+            },
+            include: {
+                team: true
+            },
+            orderBy: {
+                winRate: "desc"
+            },
+            ...(limit && { take: limit }),
+        })
+        if (!west) {
+            throw httpError(404, "No teams found", "TEAMS_NOT_FOUND");
+        }
+        return res.status(200).json({ teams: west });
+    }
+    else {
+        const rank = await prisma.teamSeasonStat.findMany({
+            where: {
+                season: season
+            },
+            orderBy: {
+                [type]: "desc"
+            },
+            ...(limit && { take: limit }),
+            include: {
+                team: true
+            }
+        })
+        if (!rank) {
+            throw httpError(404, "No teams found", "TEAMS_NOT_FOUND");
+        }
+        return res.status(200).json({ teams: rank });
     }
 }
 
