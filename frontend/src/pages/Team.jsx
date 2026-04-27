@@ -10,12 +10,19 @@ import PlayerCard from '@/components/PlayerCard'
 import { useAuth } from "../context/AuthContext"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const Team = () => {
     const { teamId } = useParams()
-    const { data: { team } = {} } = useTeamById(teamId)
-    const { data: { games } = {} } = useGameByTeam(teamId)
-    const { data: { players } = {} } = usePlayerByTeam(teamId)
+    const teamQuery = useTeamById(teamId)
+    const gameQuery = useGameByTeam(teamId)
+    const playerQuery = usePlayerByTeam(teamId)
+    const team = teamQuery.data?.team
+    const games = gameQuery.data?.games || []
+    const players = playerQuery.data?.players || []
+    const isTeamNotFound = teamQuery.error?.response?.status === 404
+    const isGameNotFound = gameQuery.error?.response?.status === 404
     const { user, favoriteTeam, unfavoriteTeam } = useAuth()
     const [stared, setStared] = useState(user?.favoriteTeams?.some((t) => t.id === parseInt(teamId)))
 
@@ -25,8 +32,23 @@ const Team = () => {
         }
     }, [user, teamId])
 
+    if (teamQuery.isLoading) {
+        return <StateBlock type="loading" title="球队加载中..." className="h-[60vh]" />
+    }
+
+    if (teamQuery.isError && !isTeamNotFound) {
+        return (
+            <StateBlock
+                type="error"
+                title="球队加载失败"
+                onRetry={teamQuery.refetch}
+                className="h-[60vh]"
+            />
+        )
+    }
+
     if (!team) {
-        return <div className="flex justify-center items-center h-[60vh] text-muted-foreground">加载中...</div>
+        return <StateBlock title="暂无球队数据" className="h-[60vh]" />
     }
 
     const conference = team.conference === "East" ? "东部" : "西部"
@@ -61,7 +83,7 @@ const Team = () => {
                             className="rounded-2xl p-3 shadow-sm"
                             style={{ backgroundColor: team.primaryColor ? `${team.primaryColor}20` : undefined }}
                         >
-                            <img className="h-14 w-14 object-contain" src={team.logoUrl} alt={team.fullName} />
+                            <SafeImage className="h-14 w-14 object-contain" src={team.logoUrl} alt={team.fullName} fallback="team" />
                         </div>
                         <div>
                             <h1 className="text-3xl font-semibold">{team.fullName}</h1>
@@ -95,7 +117,15 @@ const Team = () => {
                     <CardTitle className="text-base">赛程</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    {games?.length ? (
+                    {gameQuery.isLoading ? (
+                        <StateBlock type="loading" title="赛程加载中..." />
+                    ) : gameQuery.isError && !isGameNotFound ? (
+                        <StateBlock
+                            type="error"
+                            title="赛程加载失败"
+                            onRetry={gameQuery.refetch}
+                        />
+                    ) : games?.length ? (
                         <Carousel className="w-full" opts={{ startIndex: todayIndex, align: "start" }}>
                             <CarouselContent className="-ml-2">
                                 {games.map((game) => (
@@ -108,7 +138,7 @@ const Team = () => {
                             <CarouselNext className="right-0" />
                         </Carousel>
                     ) : (
-                        <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">暂无比赛数据</div>
+                        <StateBlock title="暂无比赛数据" />
                     )}
                 </CardContent>
             </Card>
@@ -118,7 +148,15 @@ const Team = () => {
                     <CardTitle className="text-base">球员</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    {players?.length ? (
+                    {playerQuery.isLoading ? (
+                        <StateBlock type="loading" title="球员加载中..." />
+                    ) : playerQuery.isError ? (
+                        <StateBlock
+                            type="error"
+                            title="球员加载失败"
+                            onRetry={playerQuery.refetch}
+                        />
+                    ) : players?.length ? (
                         <Carousel className="w-full">
                             <CarouselContent className="-ml-2">
                                 {players.map((player) => (
@@ -131,7 +169,7 @@ const Team = () => {
                             <CarouselNext className="right-0" />
                         </Carousel>
                     ) : (
-                        <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">暂无球员数据</div>
+                        <StateBlock title="暂无球员数据" />
                     )}
                 </CardContent>
             </Card>

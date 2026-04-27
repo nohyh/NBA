@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import { Card } from "@/components/ui/card"
+import SafeImage from "@/components/SafeImage"
 
 const PlayerCard = ({ player }) => {
   const navigate = useNavigate()
@@ -11,7 +12,7 @@ const PlayerCard = ({ player }) => {
       className="relative h-[320px] w-full overflow-hidden border bg-white/85 shadow-sm cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-lg"
       onClick={() => navigate(`/player/${player.id}`)}
     >
-      <img src={player.headshotUrl} className="absolute inset-0 h-full w-full object-cover" alt={player.fullName} />
+      <SafeImage src={player.headshotUrl} className="absolute inset-0 h-full w-full object-cover" alt={player.fullName} fallback="player" />
       <div className="absolute inset-0 bg-gradient-to-t from-white via-white/70 to-transparent" />
       <div className="absolute bottom-6 left-6 right-6">
         <h2 className="text-2xl font-bold text-gray-900">{player.fullName}</h2>

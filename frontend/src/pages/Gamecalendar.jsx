@@ -6,6 +6,7 @@ import { CalendarIcon, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react
 import { useMemo, useEffect, useState } from "react"
 import { useGameByDate } from "../hooks/useGame"
 import { GameCard } from "../components/GameCard"
+import StateBlock from "@/components/StateBlock"
 
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 
@@ -40,7 +41,8 @@ const GameCalendar = () => {
     setSelectedDate(date)
   }, [date])
 
-  const { data: { games = [] } = {} } = useGameByDate(date)
+  const { data: { games = [] } = {}, isLoading, isError, error, refetch } = useGameByDate(date)
+  const isNotFound = error?.response?.status === 404
 
   const isToday = (d) => {
     const today = new Date()
@@ -133,16 +135,22 @@ const GameCalendar = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {games.length > 0 ? (
+          {isLoading ? (
+            <StateBlock type="loading" title="比赛加载中..." />
+          ) : isError && !isNotFound ? (
+            <StateBlock
+              type="error"
+              title="比赛加载失败"
+              onRetry={refetch}
+            />
+          ) : games.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {games.map((game) => (
                 <GameCard key={game.id} game={game} />
               ))}
             </div>
           ) : (
-            <div className="flex items-center justify-center h-48 text-muted-foreground">
-              当日无比赛安排
-            </div>
+            <StateBlock title="当日无比赛安排" className="h-48" />
           )}
         </CardContent>
       </Card>

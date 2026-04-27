@@ -2,21 +2,57 @@ import { Link } from "react-router-dom"
 import { useTodayMvp } from "@/hooks/usePlayer"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const MvpCard = () => {
-  const { data } = useTodayMvp()
+  const { data, isLoading, isError, refetch } = useTodayMvp()
   const mvp = data?.mvp
 
-  if (!mvp) return null
+  if (isLoading) {
+    return (
+      <Card className="h-[400px] border bg-white/85 shadow-sm">
+        <CardContent className="h-full">
+          <StateBlock type="loading" title="今日最佳加载中..." className="h-full" />
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (isError) {
+    return (
+      <Card className="h-[400px] border bg-white/85 shadow-sm">
+        <CardContent className="h-full">
+          <StateBlock
+            type="error"
+            title="今日最佳加载失败"
+            onRetry={refetch}
+            className="h-full"
+          />
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (!mvp) {
+    return (
+      <Card className="h-[400px] border bg-white/85 shadow-sm">
+        <CardContent className="h-full">
+          <StateBlock title="暂无今日最佳" className="h-full" />
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <Card className="overflow-hidden h-[400px] border bg-white/85 shadow-sm">
       <Link to={`/player/${mvp.player.id}`} className="block h-full">
         <div className="relative h-full">
-          <img
+          <SafeImage
             src={mvp.player.headshotUrl}
             className="absolute inset-0 h-full w-full object-cover"
             alt={mvp.player.fullName}
+            fallback="player"
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

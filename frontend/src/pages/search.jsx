@@ -5,12 +5,14 @@ import { Card, CardContent } from "@/components/ui/card"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Search as SearchIcon, Loader2 } from "lucide-react"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const Search = () => {
     const navigate = useNavigate()
     const [input, setInput] = useState('')
     const [searchTerm, setSearchTerm] = useState('')
-    const { data: { players = [] } = {}, isLoading } = useSearchPlayer(searchTerm)
+    const { data: { players = [] } = {}, isLoading, isError, refetch } = useSearchPlayer(searchTerm)
 
     const handleSearch = () => {
         if (input.trim()) {
@@ -56,6 +58,12 @@ const Search = () => {
                             <div className="flex justify-center py-12">
                                 <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                             </div>
+                        ) : isError ? (
+                            <StateBlock
+                                type="error"
+                                title="搜索失败"
+                                onRetry={refetch}
+                            />
                         ) : players.length > 0 ? (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                                 {players.map((player) => (
@@ -65,10 +73,11 @@ const Search = () => {
                                         onClick={() => navigate(`/player/${player.id}`)}
                                     >
                                         <div className="relative h-48">
-                                            <img
+                                            <SafeImage
                                                 src={player.headshotUrl}
                                                 className="absolute inset-0 h-full w-full object-cover"
                                                 alt={player.fullName}
+                                                fallback="player"
                                                 loading="lazy"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />

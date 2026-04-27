@@ -3,16 +3,31 @@ import { useGameDetail } from "../hooks/useGame"
 import { GameCardPlus } from "@/components/GameCard"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import StateBlock from "@/components/StateBlock"
 
 const Game = () => {
   const { gameId } = useParams()
-  const { data: { game, homePlayers = [], awayPlayers = [] } = {} } = useGameDetail(gameId)
+  const { data: { game, homePlayers = [], awayPlayers = [] } = {}, isLoading, isError, error, refetch } = useGameDetail(gameId)
+  const isNotFound = error?.response?.status === 404
+
+  if (isLoading) {
+    return <StateBlock type="loading" title="比赛详情加载中..." className="h-[60vh]" />
+  }
+
+  if (isError && !isNotFound) {
+    return (
+      <StateBlock
+        type="error"
+        title="比赛详情加载失败"
+        onRetry={refetch}
+        className="h-[60vh]"
+      />
+    )
+  }
 
   if (!game) {
     return (
-      <div className="flex h-[60vh] items-center justify-center text-muted-foreground">
-        暂无比赛数据
-      </div>
+      <StateBlock title="暂无比赛数据" className="h-[60vh]" />
     )
   }
 

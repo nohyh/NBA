@@ -1,7 +1,9 @@
 import apiClient from "../api/apiClient";
 
 const getLeaders =async(type,limit)=>{
-    const response =await apiClient.get(`/players/leaders?type=${type}&limit=${limit}`);
+    const response =await apiClient.get("/players/leaders", {
+        params: { type, limit },
+    });
     return response.data;
 }
 
@@ -24,7 +26,9 @@ const getTopPlayer =async(season,seasonType,dataType,page,limit)=>{
     if(!season || !seasonType || !dataType || !page || !limit){
         return null;
     }
-    const response =await apiClient.get(`/players/topPlayer?season=${season}&seasonType=${seasonType}&dataType=${dataType}&page=${page}&limit=${limit}`);
+    const response =await apiClient.get("/players/topPlayer", {
+        params: { season, seasonType, dataType, page, limit },
+    });
     return response.data;
 }
 const getPlayerByTeam =async(teamId)=>{
@@ -33,7 +37,9 @@ const getPlayerByTeam =async(teamId)=>{
 }
 
 const searchPlayer =async(search)=>{
-    const response =await apiClient.get(`/players/search?search=${search}`);
+    const response =await apiClient.get("/players/search", {
+        params: { search },
+    });
     return response.data;
 }
 export default {

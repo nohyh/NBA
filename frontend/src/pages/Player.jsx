@@ -8,11 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const Player = () => {
   const { playerId } = useParams()
   const navigate = useNavigate()
-  const { data: { player } = {} } = usePlayer(playerId)
+  const { data: { player } = {}, isLoading, isError, error, refetch } = usePlayer(playerId)
+  const isNotFound = error?.response?.status === 404
   const { user, favoritePlayer, unfavoritePlayer } = useAuth()
   const [starred, setStarred] = useState(false)
 
@@ -22,11 +25,24 @@ const Player = () => {
     }
   }, [user, playerId])
 
+  if (isLoading) {
+    return <StateBlock type="loading" title="球员加载中..." className="h-[60vh]" />
+  }
+
+  if (isError && !isNotFound) {
+    return (
+      <StateBlock
+        type="error"
+        title="球员加载失败"
+        onRetry={refetch}
+        className="h-[60vh]"
+      />
+    )
+  }
+
   if (!player) {
     return (
-      <div className="flex h-[60vh] items-center justify-center text-muted-foreground">
-        暂无球员数据
-      </div>
+      <StateBlock title="暂无球员数据" className="h-[60vh]" />
     )
   }
 
@@ -73,7 +89,7 @@ const Player = () => {
                 }
               }}
             >
-              <img className="h-20 w-20 object-contain" src={player.team?.logoUrl} alt={player.team?.fullName} />
+              <SafeImage className="h-20 w-20 object-contain" src={player.team?.logoUrl} alt={player.team?.fullName} fallback="team" />
             </div>
 
             <div className="space-y-3">
@@ -88,7 +104,7 @@ const Player = () => {
 
             <div className="flex flex-col items-end gap-3">
               <div className="rounded-2xl bg-muted/40 p-3">
-                <img className="h-44 w-32 object-contain" src={player.headshotUrl} alt={player.fullName} />
+                <SafeImage className="h-44 w-32 object-contain" src={player.headshotUrl} alt={player.fullName} fallback="player" />
               </div>
               {!!user && (
                 <Button

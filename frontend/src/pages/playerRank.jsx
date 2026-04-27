@@ -12,6 +12,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useNavigate } from "react-router-dom"
 import { useTopPlayer } from "../hooks/usePlayer"
 import { ChevronLeft, ChevronRight, Trophy } from "lucide-react"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const SEASONS = ['2025-26', '2024-25', '2023-24', '2022-23', '2021-22']
 const SEASON_TYPES = ['Regular Season', 'Playoffs']
@@ -35,7 +37,7 @@ const PlayerRank = () => {
     const [dataType, setDataType] = useState('pts')
     const [page, setPage] = useState(1)
 
-    const { data: { players = [], totalPlayers = 0 } = {} } = useTopPlayer(season, seasonType, dataType, page, 20)
+    const { data: { players = [], totalPlayers = 0 } = {}, isLoading, isError, refetch } = useTopPlayer(season, seasonType, dataType, page, 20)
     const totalPages = Math.ceil(totalPlayers / 20) || 1
 
     return (
@@ -102,6 +104,16 @@ const PlayerRank = () => {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
+                    {isLoading ? (
+                        <StateBlock type="loading" title="球员排行榜加载中..." />
+                    ) : isError ? (
+                        <StateBlock
+                            type="error"
+                            title="球员排行榜加载失败"
+                            onRetry={refetch}
+                        />
+                    ) : players.length ? (
+                        <>
                     <Table className="text-xs sm:text-sm">
                         <TableHeader>
                             <TableRow>
@@ -128,9 +140,10 @@ const PlayerRank = () => {
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-2">
-                                            <img
+                                            <SafeImage
                                                 src={player.player.headshotUrl}
                                                 alt={player.player.fullName}
+                                                fallback="player"
                                                 className="w-8 h-8 rounded-full object-cover bg-muted"
                                                 loading="lazy"
                                             />
@@ -171,6 +184,10 @@ const PlayerRank = () => {
                             <ChevronRight className="w-4 h-4" />
                         </Button>
                     </div>
+                        </>
+                    ) : (
+                        <StateBlock title="暂无球员排行榜数据" />
+                    )}
                 </CardContent>
             </Card>
         </div>

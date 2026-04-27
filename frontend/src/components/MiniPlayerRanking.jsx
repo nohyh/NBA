@@ -3,6 +3,8 @@ import { usePlayerLeaders } from "../hooks/usePlayer"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronRight } from "lucide-react"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const PlayerItem = ({ player, type }) => {
     const navigate = useNavigate()
@@ -32,9 +34,10 @@ const PlayerItem = ({ player, type }) => {
             className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-muted/40 cursor-pointer transition-colors"
             onClick={() => navigate(`/player/${player.player.id}`)}
         >
-            <img
+            <SafeImage
                 src={player.player.headshotUrl}
                 alt={player.player.fullName}
+                fallback="player"
                 className="w-12 h-12 rounded-full object-cover bg-muted"
                 loading="lazy"
             />
@@ -50,13 +53,21 @@ const PlayerItem = ({ player, type }) => {
 }
 
 const MiniPlayerRanking = () => {
-    const { data: scorerData } = usePlayerLeaders(1, "pts")
-    const { data: assistData } = usePlayerLeaders(1, "ast")
-    const { data: reboundsData } = usePlayerLeaders(1, "reb")
+    const scorerQuery = usePlayerLeaders(1, "pts")
+    const assistQuery = usePlayerLeaders(1, "ast")
+    const reboundsQuery = usePlayerLeaders(1, "reb")
 
-    const topScorer = scorerData?.leaders?.[0]?.leader?.[0]
-    const topAssist = assistData?.leaders?.[0]?.leader?.[0]
-    const topRebound = reboundsData?.leaders?.[0]?.leader?.[0]
+    const topScorer = scorerQuery.data?.leaders?.[0]?.leader?.[0]
+    const topAssist = assistQuery.data?.leaders?.[0]?.leader?.[0]
+    const topRebound = reboundsQuery.data?.leaders?.[0]?.leader?.[0]
+    const isLoading = scorerQuery.isLoading || assistQuery.isLoading || reboundsQuery.isLoading
+    const errorQuery = [scorerQuery, assistQuery, reboundsQuery].find((query) => query.isError)
+    const hasPlayers = topScorer || topAssist || topRebound
+    const retryAll = () => {
+        scorerQuery.refetch()
+        assistQuery.refetch()
+        reboundsQuery.refetch()
+    }
 
     return (
         <Card className="border bg-white/85 shadow-sm">
@@ -71,9 +82,23 @@ const MiniPlayerRanking = () => {
                 </div>
             </CardHeader>
             <CardContent className="space-y-1">
-                <PlayerItem player={topScorer} type="pts" />
-                <PlayerItem player={topAssist} type="ast" />
-                <PlayerItem player={topRebound} type="reb" />
+                {isLoading ? (
+                    <StateBlock type="loading" title="球员榜加载中..." />
+                ) : errorQuery ? (
+                    <StateBlock
+                        type="error"
+                        title="球员榜加载失败"
+                        onRetry={retryAll}
+                    />
+                ) : hasPlayers ? (
+                    <>
+                        <PlayerItem player={topScorer} type="pts" />
+                        <PlayerItem player={topAssist} type="ast" />
+                        <PlayerItem player={topRebound} type="reb" />
+                    </>
+                ) : (
+                    <StateBlock title="暂无球员榜数据" />
+                )}
             </CardContent>
         </Card>
     )

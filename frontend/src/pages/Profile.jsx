@@ -16,6 +16,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog"
+import SafeImage from "@/components/SafeImage"
 
 const Profile = () => {
   const navigate = useNavigate()
@@ -161,9 +162,10 @@ const Profile = () => {
                   >
                     <div className="flex items-center gap-3">
                       {player.headshotUrl ? (
-                        <img
+                        <SafeImage
                           src={player.headshotUrl}
                           alt={player.fullName}
+                          fallback="player"
                           className="h-9 w-9 rounded-full object-cover bg-muted"
                           loading="lazy"
                         />
@@ -201,9 +203,10 @@ const Profile = () => {
                   >
                     <div className="flex items-center gap-3">
                       {team.logoUrl ? (
-                        <img
+                        <SafeImage
                           src={team.logoUrl}
                           alt={team.fullName}
+                          fallback="team"
                           className="h-8 w-8 object-contain"
                           loading="lazy"
                         />

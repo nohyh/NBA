@@ -3,15 +3,18 @@ import { useTopTeam } from "../hooks/useTeam"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronRight } from "lucide-react"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const TeamItem = ({ team, onClick }) => (
     <div
         className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-muted/40 cursor-pointer transition-colors"
         onClick={onClick}
     >
-        <img
+        <SafeImage
             src={team.team.logoUrl}
             alt={team.team.name}
+            fallback="team"
             className="w-8 h-8 object-contain"
             loading="lazy"
         />
@@ -24,10 +27,16 @@ const TeamItem = ({ team, onClick }) => (
 
 const MiniTeamRanking = () => {
     const navigate = useNavigate()
-    const { data: { teams: east = [] } = {} } = useTopTeam('east', '2025-26', 3)
-    const { data: { teams: west = [] } = {} } = useTopTeam('west', '2025-26', 3)
-
-    if (!east.length && !west.length) return null
+    const eastQuery = useTopTeam('east', '2025-26', 3)
+    const westQuery = useTopTeam('west', '2025-26', 3)
+    const east = eastQuery.data?.teams || []
+    const west = westQuery.data?.teams || []
+    const isLoading = eastQuery.isLoading || westQuery.isLoading
+    const errorQuery = eastQuery.isError ? eastQuery : westQuery.isError ? westQuery : null
+    const retryAll = () => {
+        eastQuery.refetch()
+        westQuery.refetch()
+    }
 
     return (
         <Card className="border bg-white/85 shadow-sm">
@@ -42,35 +51,47 @@ const MiniTeamRanking = () => {
                 </div>
             </CardHeader>
             <CardContent>
-                <div className="grid grid-cols-2 gap-4">
+                {isLoading ? (
+                    <StateBlock type="loading" title="球队榜加载中..." />
+                ) : errorQuery ? (
+                    <StateBlock
+                        type="error"
+                        title="球队榜加载失败"
+                        onRetry={retryAll}
+                    />
+                ) : east.length || west.length ? (
+                    <div className="grid grid-cols-2 gap-4">
                     {/* 东部 */}
-                    <div>
-                        <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">东部</h4>
-                        <div className="space-y-1">
-                            {east.map((team) => (
-                                <TeamItem
-                                    key={team.id}
-                                    team={team}
-                                    onClick={() => navigate(`/team/${team.team.id}`)}
-                                />
-                            ))}
+                        <div>
+                            <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">东部</h4>
+                            <div className="space-y-1">
+                                {east.map((team) => (
+                                    <TeamItem
+                                        key={team.id}
+                                        team={team}
+                                        onClick={() => navigate(`/team/${team.team.id}`)}
+                                    />
+                                ))}
+                            </div>
                         </div>
-                    </div>
 
                     {/* 西部 */}
-                    <div>
-                        <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">西部</h4>
-                        <div className="space-y-1">
-                            {west.map((team) => (
-                                <TeamItem
-                                    key={team.id}
-                                    team={team}
-                                    onClick={() => navigate(`/team/${team.team.id}`)}
-                                />
-                            ))}
+                        <div>
+                            <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">西部</h4>
+                            <div className="space-y-1">
+                                {west.map((team) => (
+                                    <TeamItem
+                                        key={team.id}
+                                        team={team}
+                                        onClick={() => navigate(`/team/${team.team.id}`)}
+                                    />
+                                ))}
+                            </div>
                         </div>
                     </div>
-                </div>
+                ) : (
+                    <StateBlock title="暂无球队榜数据" />
+                )}
             </CardContent>
         </Card>
     )

@@ -15,9 +15,13 @@ const getTopTeam =(limit,type,season)=>{
         return null;
     }
     if(!limit){
-        return apiClient.get(`/teams/top?type=${type}&season=${season}`);
+        return apiClient.get("/teams/top", {
+            params: { type, season },
+        });
     }
-    return apiClient.get(`/teams/top?limit=${limit}&type=${type}&season=${season}`);
+    return apiClient.get("/teams/top", {
+        params: { limit, type, season },
+    });
 }
 export default {
     getTeams,

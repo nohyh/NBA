@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { formatLocalDateMd } from "../utils/date"
+import SafeImage from "@/components/SafeImage"
 
 const GameCard = ({ game, size = "default" }) => {
   const navigate = useNavigate()
@@ -32,9 +33,10 @@ const GameCard = ({ game, size = "default" }) => {
       <div className={cn(isCompact ? "mt-2.5" : "mt-3")}>
         <div className={cn("grid grid-cols-[1fr_auto_1fr] items-center", isCompact ? "gap-2.5" : "gap-4")}>
           <div className={cn("flex min-w-0 items-center", isCompact ? "gap-1.5" : "gap-2")}>
-            <img
+            <SafeImage
               src={game.homeTeam.logoUrl}
               alt={game.homeTeam.abbreviation}
+              fallback="team"
               className={cn(
                 "rounded-full bg-muted/60 p-1 object-contain",
                 isCompact ? "h-8 w-8" : "h-9 w-9"
@@ -61,9 +63,10 @@ const GameCard = ({ game, size = "default" }) => {
             <span className={cn("font-semibold", isCompact ? "text-xs" : "text-sm")}>
               {game.awayTeam.abbreviation}
             </span>
-            <img
+            <SafeImage
               src={game.awayTeam.logoUrl}
               alt={game.awayTeam.abbreviation}
+              fallback="team"
               className={cn(
                 "rounded-full bg-muted/60 p-1 object-contain",
                 isCompact ? "h-8 w-8" : "h-9 w-9"
@@ -93,9 +96,10 @@ const GameCardPlus = ({ game }) => {
       <div className="flex items-center justify-between">
         {/* 主队 */}
         <div className="flex flex-col items-center gap-2">
-          <img
+          <SafeImage
             src={game.homeTeam.logoUrl}
             alt={game.homeTeam.abbreviation}
+            fallback="team"
             className="w-16 h-16 object-contain"
           />
           <span className="font-bold">{game.homeTeam.abbreviation}</span>
@@ -116,9 +120,10 @@ const GameCardPlus = ({ game }) => {
 
         {/* 客队 */}
         <div className="flex flex-col items-center gap-2">
-          <img
+          <SafeImage
             src={game.awayTeam.logoUrl}
             alt={game.awayTeam.abbreviation}
+            fallback="team"
             className="w-16 h-16 object-contain"
           />
           <span className="font-bold">{game.awayTeam.abbreviation}</span>

@@ -4,17 +4,43 @@ import { useGameByDate } from "../hooks/useGame"
 import { getLocalDateString } from "../utils/date"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { CalendarDays } from "lucide-react"
+import StateBlock from "@/components/StateBlock"
 
 const GameCarousel = () => {
   const today = getLocalDateString()
-  const { data } = useGameByDate(today)
+  const { data, isLoading, isError, error, refetch } = useGameByDate(today)
   const games = data?.games || []
+  const isNotFound = error?.response?.status === 404
+
+  if (isLoading) {
+    return (
+      <Card className="border bg-white/85 shadow-sm">
+        <CardContent>
+          <StateBlock type="loading" title="今日比赛加载中..." />
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (isError && !isNotFound) {
+    return (
+      <Card className="border bg-white/85 shadow-sm">
+        <CardContent>
+          <StateBlock
+            type="error"
+            title="今日比赛加载失败"
+            onRetry={refetch}
+          />
+        </CardContent>
+      </Card>
+    )
+  }
 
   if (!games.length) {
     return (
       <Card className="border border-dashed bg-white/70 shadow-sm">
         <CardContent className="flex h-32 items-center justify-center text-sm text-muted-foreground">
-          今日暂无比赛
+          <StateBlock title="今日暂无比赛" />
         </CardContent>
       </Card>
     )

@@ -3,6 +3,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { useGameByTeam } from "@/hooks/useGame"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatLocalDateYmd } from "../utils/date"
+import SafeImage from "@/components/SafeImage"
 
 const TeamNextTeam = ({ team }) => {
     const { data: { games = [] } = {} } = useGameByTeam(team.id)
@@ -14,7 +15,7 @@ const TeamNextTeam = ({ team }) => {
     return (
         <div className="flex items-center justify-between rounded-2xl border bg-white/80 px-4 py-3 shadow-sm">
             <div className="flex items-center gap-3">
-                <img className="h-10 w-10" src={team.logoUrl} alt={team.name} />
+                <SafeImage className="h-10 w-10" src={team.logoUrl} alt={team.name} fallback="team" />
                 <div className="min-w-0">
                     <p className="text-sm font-semibold truncate">{team.fullName}</p>
                     <p className="text-xs text-muted-foreground">下一场比赛</p>

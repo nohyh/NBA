@@ -2,15 +2,36 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { useNews } from "@/hooks/useNews"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const NewsCarousel = () => {
-    const { data: news, isLoading } = useNews()
+    const { data: news, isLoading, isError, refetch } = useNews()
 
     if (isLoading) {
         return <Skeleton className="h-[360px] w-full rounded-3xl" />
     }
 
-    if (!news?.length) return null
+    if (isError) {
+        return (
+            <Card className="h-[360px] overflow-hidden border bg-white/80 shadow-sm">
+                <StateBlock
+                    type="error"
+                    title="新闻图片加载失败"
+                    onRetry={refetch}
+                    className="h-full"
+                />
+            </Card>
+        )
+    }
+
+    if (!news?.length) {
+        return (
+            <Card className="h-[360px] overflow-hidden border bg-white/80 shadow-sm">
+                <StateBlock title="暂无新闻图片" className="h-full" />
+            </Card>
+        )
+    }
 
     return (
         <Card className="h-[360px] overflow-hidden border bg-white/80 shadow-sm">
@@ -24,9 +45,10 @@ const NewsCarousel = () => {
                                 rel="noopener noreferrer"
                                 className="flex h-full items-center justify-center bg-muted/40"
                             >
-                                <img
+                                <SafeImage
                                     src={item.imageUrl}
                                     alt={item.title}
+                                    fallback="news"
                                     className="max-h-full max-w-full object-contain"
                                     loading="lazy"
                                 />

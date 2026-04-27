@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/select"
 import { useState } from 'react'
 import { Trophy, TrendingUp } from "lucide-react"
+import SafeImage from "@/components/SafeImage"
+import StateBlock from "@/components/StateBlock"
 
 const SEASONS = ['2025-26', '2024-25', '2023-24', '2022-23', '2021-22']
 const STAT_TYPES = [
@@ -43,9 +45,10 @@ const ConferenceTable = ({ teams, navigate }) => (
           <TableCell className="font-medium">{index + 1}</TableCell>
           <TableCell>
             <div className="flex items-center gap-2">
-              <img
+              <SafeImage
                 src={item.team?.logoUrl || item.logoUrl}
                 alt={item.team?.name || item.name}
+                fallback="team"
                 className="w-8 h-8 object-contain"
                 loading="lazy"
               />
@@ -85,9 +88,10 @@ const StatTable = ({ teams, statType, navigate }) => (
           <TableCell className="font-medium">{index + 1}</TableCell>
           <TableCell>
             <div className="flex items-center gap-2">
-              <img
+              <SafeImage
                 src={item.team?.logoUrl || item.logoUrl}
                 alt={item.team?.name || item.name}
+                fallback="team"
                 className="w-8 h-8 object-contain"
                 loading="lazy"
               />
@@ -108,9 +112,12 @@ const TeamRank = () => {
   const [season, setSeason] = useState('2025-26')
   const [statType, setStatType] = useState('pts')
 
-  const { data: { teams: east = [] } = {} } = useTopTeam('east', season)
-  const { data: { teams: west = [] } = {} } = useTopTeam('west', season)
-  const { data: { teams: statTeams = [] } = {} } = useTopTeam(statType, season)
+  const eastQuery = useTopTeam('east', season)
+  const westQuery = useTopTeam('west', season)
+  const statQuery = useTopTeam(statType, season)
+  const east = eastQuery.data?.teams || []
+  const west = westQuery.data?.teams || []
+  const statTeams = statQuery.data?.teams || []
 
   return (
     <div className="space-y-6">
@@ -143,7 +150,19 @@ const TeamRank = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ConferenceTable teams={east} navigate={navigate} />
+            {eastQuery.isLoading ? (
+              <StateBlock type="loading" title="东部战绩加载中..." />
+            ) : eastQuery.isError ? (
+              <StateBlock
+                type="error"
+                title="东部战绩加载失败"
+                onRetry={eastQuery.refetch}
+              />
+            ) : east.length ? (
+              <ConferenceTable teams={east} navigate={navigate} />
+            ) : (
+              <StateBlock title="暂无东部战绩数据" />
+            )}
           </CardContent>
         </Card>
 
@@ -155,7 +174,19 @@ const TeamRank = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ConferenceTable teams={west} navigate={navigate} />
+            {westQuery.isLoading ? (
+              <StateBlock type="loading" title="西部战绩加载中..." />
+            ) : westQuery.isError ? (
+              <StateBlock
+                type="error"
+                title="西部战绩加载失败"
+                onRetry={westQuery.refetch}
+              />
+            ) : west.length ? (
+              <ConferenceTable teams={west} navigate={navigate} />
+            ) : (
+              <StateBlock title="暂无西部战绩数据" />
+            )}
           </CardContent>
         </Card>
       </div>
@@ -181,7 +212,19 @@ const TeamRank = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <StatTable teams={statTeams} statType={statType} navigate={navigate} />
+          {statQuery.isLoading ? (
+            <StateBlock type="loading" title="数据排名加载中..." />
+          ) : statQuery.isError ? (
+            <StateBlock
+              type="error"
+              title="数据排名加载失败"
+              onRetry={statQuery.refetch}
+            />
+          ) : statTeams.length ? (
+            <StatTable teams={statTeams} statType={statType} navigate={navigate} />
+          ) : (
+            <StateBlock title="暂无数据排名" />
+          )}
         </CardContent>
       </Card>
     </div>
