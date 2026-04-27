@@ -251,18 +251,37 @@ const getPlayerByTeam = async (req, res) => {
 }
 
 const searchPlayer = async (req, res) => {
-    const search = req.query.search;
+    const search = String(req.query.search || "").trim();
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 20);
+    if (!Number.isInteger(page) || !Number.isInteger(limit)) {
+        throw httpError(400, "page and limit must be integers", "INVALID_PAGINATION");
+    }
+    if (!search) {
+        return res.status(200).json({ players: [], totalPlayers: 0 });
+    }
+    const safePage = Math.max(page, 1);
+    const safeLimit = Math.min(Math.max(limit, 1), 100);
+    const where = {
+        fullName: {
+            contains: search
+        }
+    };
     const players = await prisma.player.findMany({
-        where: {
-            fullName: {
-                contains: search
-            }
-        },
+        where,
+        take:safeLimit,
+        skip:(safePage-1)*safeLimit,
         include: {
             team: true
+        },
+        orderBy: {
+            fullName: "asc"
         }
     })
-    return res.status(200).json({ players });
+    const  totalPlayers = await prisma.player.count({
+        where
+    }) 
+    return res.status(200).json({ players ,totalPlayers});
 }
 
 module.exports = { getPlayers, getPlayerById, getLeaders, mvpOfToday, getTopPlayer, getPlayerByTeam, searchPlayer }

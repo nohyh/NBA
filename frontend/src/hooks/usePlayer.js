@@ -34,11 +34,11 @@ const usePlayerByTeam = (teamId)=>{
         enabled:Boolean(teamId)
     })
 }
-const useSearchPlayer = (search)=>{
+const useSearchPlayer = (search,page = 1,limit = 20)=>{
     return useQuery({
-        queryKey:["searchPlayer",search],
-        queryFn:async()=>playerServices.searchPlayer(search),
-        enabled :!!search
+        queryKey:["searchPlayer",search,page,limit],
+        queryFn:async()=>playerServices.searchPlayer(search,page,limit),
+        enabled :Boolean(search && page && limit)
     })
 }
 

@@ -36,9 +36,9 @@ const getPlayerByTeam =async(teamId)=>{
     return response.data;
 }
 
-const searchPlayer =async(search)=>{
+const searchPlayer =async(search,page = 1,limit = 20)=>{
     const response =await apiClient.get("/players/search", {
-        params: { search },
+        params: { search ,page,limit},
     });
     return response.data;
 }
