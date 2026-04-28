@@ -6,7 +6,11 @@
   python sync_player_profiles.py           # 同步所有球员
   python sync_player_profiles.py --test 5  # 只测试前 5 个
 """
-import sys
+import sys, io
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+
 import time
 from nba_api.stats.endpoints import commonplayerinfo
 from nba_api.stats.static import players

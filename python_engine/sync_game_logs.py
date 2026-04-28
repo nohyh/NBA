@@ -3,6 +3,11 @@
 使用 NBA Live API 获取今日比赛的球员数据
 用于今日最佳球员(MVP)计算
 """
+import sys, io
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+
 import os
 
 from nba_api.live.nba.endpoints import scoreboard, boxscore

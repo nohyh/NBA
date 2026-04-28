@@ -8,7 +8,11 @@
   python sync_player_stats.py 2023-24      # 同步指定赛季常规赛
   python sync_player_stats.py 2023-24 Playoffs  # 同步指定赛季季后赛
 """
-import sys
+import sys, io
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+
 import time
 from nba_api.stats.endpoints import leagueleaders
 from db_utils import get_db_path, connect_db

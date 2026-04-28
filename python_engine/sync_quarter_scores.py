@@ -2,6 +2,11 @@
 同步四节比分数据到 Game 表
 使用 BoxScoreSummaryV2 获取 line_score 数据
 """
+import sys, io
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+
 import time
 from nba_api.stats.endpoints import BoxScoreSummaryV2
 from db_utils import get_db_path, connect_db

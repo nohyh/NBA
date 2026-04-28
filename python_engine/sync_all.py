@@ -7,6 +7,12 @@ NBA 数据同步主入口脚本
 import subprocess
 import sys
 import os
+import io
+
+# 修复 Windows 终端 GBK 编码问题
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
 
 # 切换到脚本所在目录
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +22,9 @@ def run_script(script_name):
     print(f"\n{'='*50}")
     print(f"正在运行: {script_name}")
     print('='*50)
-    result = subprocess.run([sys.executable, script_name], capture_output=False)
+    env = os.environ.copy()
+    env['PYTHONIOENCODING'] = 'utf-8'
+    result = subprocess.run([sys.executable, script_name], capture_output=False, env=env)
     return result.returncode == 0
 
 def full_sync():

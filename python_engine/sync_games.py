@@ -2,6 +2,11 @@
 同步 NBA 比赛数据到本地数据库
 使用 NBA 官方 CDN 赛程 API 获取完整赛季数据
 """
+import sys, io
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
+
 import requests
 from datetime import datetime
 from db_utils import get_db_path, connect_db
