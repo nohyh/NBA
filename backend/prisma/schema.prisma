@@ -169,6 +169,7 @@ model PlayerGameLog {
   blk Int
   tov Int?   // 失误
 
+  @@index([gameDate])
   @@index([playerId, gameDate])
 }
 

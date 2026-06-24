@@ -1,7 +1,9 @@
-import { Outlet } from "react-router-dom"
+﻿import { Outlet } from "react-router-dom"
 import { SidebarProvider, SidebarTrigger } from "./ui/sidebar"
 import AppSidebar from "./AppSidebar"
 import UserAvatar from "./Avatar"
+import ChatWidget from "./ChatWidget"
+
 const Layout = () => {
     return (
         <SidebarProvider>
@@ -28,7 +30,9 @@ const Layout = () => {
                     </div>
                 </main>
             </div>
+            <ChatWidget />
         </SidebarProvider>
     )
 }
+
 export default Layout
