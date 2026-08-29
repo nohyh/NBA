@@ -1,5 +1,3 @@
-<p align="right"><a href="./README.en.md">English</a> | <strong>简体中文</strong></p>
-
 # NBA Data Platform · NBA 数据平台
 
 一个围绕 NBA 数据构建的全栈应用，包含比赛、球员、球队、赛程、排名、新闻与用户系统，并通过独立的数据同步脚本维护本地数据。
@@ -80,19 +78,7 @@ React + TanStack Query
 ```text
 NBA/
 ├── frontend/        # React + Vite 前端
-│   └── src/
-│       ├── pages/
-│       ├── components/
-│       ├── api/
-│       ├── context/
-│       └── services/
 ├── backend/         # Express + Prisma API
-│   ├── prisma/
-│   └── src/
-│       ├── controllers/
-│       ├── middleware/
-│       ├── routes/
-│       └── utils/
 ├── python_engine/   # NBA 数据初始化与同步脚本
 └── DEPLOY.md
 ```
